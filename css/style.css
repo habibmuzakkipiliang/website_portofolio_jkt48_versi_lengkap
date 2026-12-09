@@ -4,14 +4,18 @@
    Isi     : Semua pengaturan tampilan website ada di file ini.
    Catatan : Website ini tidak memakai JavaScript sama sekali.
              Bootstrap hanya dipakai untuk CSS-nya (grid, tombol, kartu, badge).
+             Pengalih tema (Otomatis / Gelap / Terang) juga murni CSS + HTML.
    ========================================================================== */
 
 
 /* --------------------------------------------------------------------------
    1. VARIABEL WARNA
    Ingin ganti tema? Cukup ubah angka warna di bagian ini saja.
+   - Blok pertama  : warna merek (selalu sama di kedua tema).
+   - Blok "tema"   : token yang berubah otomatis saat mode gelap aktif.
    -------------------------------------------------------------------------- */
 :root {
+  /* ---- Warna merek / aksen (tetap di semua tema) ---- */
   --merah-jkt:    #e60012;   /* warna khas JKT48 */
   --merah-gelap:  #a8000d;
   --merah-muda:   #ff6b81;
@@ -23,6 +27,19 @@
   --putih:        #ffffff;
   --emas:         #f2b705;
 
+  /* ---- Token tema (berubah saat mode gelap) ---- */
+  --latar:          #ffffff;   /* latar halaman */
+  --latar-alt:      #f5f6fa;   /* latar bagian selang-seling */
+  --permukaan:      #ffffff;   /* latar kartu */
+  --permukaan-alt:  #f5f6fa;   /* latar elemen di dalam kartu */
+  --garis:          #ecedf3;   /* garis tepi kartu */
+  --garis-lembut:   #eef0f6;   /* garis dalam tabel */
+  --garis-dash:     #e4e6f0;   /* garis putus-putus biodata */
+  --teks:           #14161a;   /* teks utama */
+  --teks-samar:     #6b7280;   /* teks pendukung */
+
+  color-scheme: light;
+
   --radius:       16px;
   --radius-kecil: 10px;
   --radius-penuh: 999px;
@@ -31,6 +48,44 @@
   --bayangan-besar: 0 18px 50px rgba(20, 22, 26, .18);
 
   --transisi: .25s ease;
+}
+
+/* ---- Tema GELAP (dipilih manual lewat tombol "Gelap") ---- */
+:root:has(#tema-gelap:checked) {
+  --latar:          #0f1116;
+  --latar-alt:      #161922;
+  --permukaan:      #191d26;
+  --permukaan-alt:  #20252f;
+  --garis:          #2b313d;
+  --garis-lembut:   #262c37;
+  --garis-dash:     #2b313d;
+  --teks:           #eef1f6;
+  --teks-samar:     #9aa3b2;
+
+  color-scheme: dark;
+
+  --bayangan:       0 10px 30px rgba(0, 0, 0, .45);
+  --bayangan-besar: 0 18px 50px rgba(0, 0, 0, .6);
+}
+
+/* ---- Tema OTOMATIS (mengikuti pengaturan sistem operasi) ---- */
+@media (prefers-color-scheme: dark) {
+  :root:has(#tema-otomatis:checked) {
+    --latar:          #0f1116;
+    --latar-alt:      #161922;
+    --permukaan:      #191d26;
+    --permukaan-alt:  #20252f;
+    --garis:          #2b313d;
+    --garis-lembut:   #262c37;
+    --garis-dash:     #2b313d;
+    --teks:           #eef1f6;
+    --teks-samar:     #9aa3b2;
+
+    color-scheme: dark;
+
+    --bayangan:       0 10px 30px rgba(0, 0, 0, .45);
+    --bayangan-besar: 0 18px 50px rgba(0, 0, 0, .6);
+  }
 }
 
 
@@ -46,11 +101,12 @@ html {
 
 body {
   font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  color: var(--hitam);
-  background-color: var(--putih);
+  color: var(--teks);
+  background-color: var(--latar);
   line-height: 1.75;
   overflow-x: hidden;
   overflow-wrap: break-word;   /* supaya tautan/URL panjang tidak meluber */
+  transition: background-color .3s ease, color .3s ease;
 }
 
 a {
@@ -76,7 +132,7 @@ img, svg, video, canvas, iframe {
 
 /* Warna teks bantuan */
 .teks-merah   { color: var(--merah-jkt); }
-.teks-abu     { color: var(--abu); }
+.teks-abu     { color: var(--teks-samar); }
 .teks-putih   { color: var(--putih); }
 
 
@@ -93,10 +149,20 @@ img, svg, video, canvas, iframe {
   padding-right: env(safe-area-inset-right);
 }
 
+/* Wadah navbar: bisa membungkus ke baris baru di layar kecil */
+.jkt-navbar .container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+
 .jkt-navbar .navbar-brand {
   display: flex;
   align-items: center;
   gap: .6rem;
+  order: 1;
   color: var(--putih);
   font-weight: 800;
   letter-spacing: .3px;
@@ -126,6 +192,8 @@ img, svg, video, canvas, iframe {
 
 /* Menu utama: selalu mendatar dan otomatis turun baris di layar kecil */
 .jkt-navbar .nav-menu {
+  order: 2;
+  margin-left: auto;
   flex-direction: row;
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -149,6 +217,69 @@ img, svg, video, canvas, iframe {
 .jkt-navbar .nav-menu .nav-link.aktif {
   color: var(--putih);
   background: linear-gradient(135deg, var(--merah-jkt), var(--merah-muda));
+}
+
+
+/* --------------------------------------------------------------------------
+   3B. PENGALIH TEMA (Otomatis / Gelap / Terang)
+   Murni CSS + HTML: tiga tombol radio tersembunyi mengatur token warna
+   di :root lewat selektor :has(). Tanpa JavaScript sama sekali.
+   -------------------------------------------------------------------------- */
+.pengalih-tema {
+  order: 3;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: .2rem;
+  background-color: rgba(255, 255, 255, .08);
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: var(--radius-penuh);
+  padding: .18rem;
+}
+
+/* Tombol radio disembunyikan secara visual, tetapi tetap bisa difokus keyboard */
+.tema-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.tema-tombol {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  cursor: pointer;
+  user-select: none;
+  font-size: .78rem;
+  font-weight: 600;
+  line-height: 1;
+  color: rgba(255, 255, 255, .8);
+  padding: .4rem .72rem;
+  border-radius: var(--radius-penuh);
+  transition: var(--transisi);
+}
+
+.tema-tombol:hover {
+  color: var(--putih);
+  background-color: rgba(255, 255, 255, .12);
+}
+
+/* Tombol tema yang sedang aktif */
+.tema-input:checked + .tema-tombol {
+  color: var(--putih);
+  background: linear-gradient(135deg, var(--merah-jkt), var(--merah-muda));
+}
+
+/* Tanda fokus untuk pengguna keyboard */
+.tema-input:focus-visible + .tema-tombol {
+  outline: 2px solid var(--merah-muda);
+  outline-offset: 2px;
 }
 
 
@@ -286,7 +417,7 @@ img, svg, video, canvas, iframe {
    6. JUDUL BAGIAN (SECTION)
    -------------------------------------------------------------------------- */
 .bagian { padding: 4.5rem 0; }
-.bagian-abu { background-color: var(--abu-terang); }
+.bagian-abu { background-color: var(--latar-alt); }
 
 .judul-bagian { margin-bottom: 2.8rem; }
 
@@ -310,7 +441,7 @@ img, svg, video, canvas, iframe {
 }
 
 .judul-bagian p {
-  color: var(--abu);
+  color: var(--teks-samar);
   max-width: 700px;
   margin-bottom: 0;
 }
@@ -323,8 +454,8 @@ img, svg, video, canvas, iframe {
    7. KARTU UMUM
    -------------------------------------------------------------------------- */
 .kartu {
-  background-color: var(--putih);
-  border: 1px solid #ecedf3;
+  background-color: var(--permukaan);
+  border: 1px solid var(--garis);
   border-radius: var(--radius);
   padding: 1.6rem;
   height: 100%;
@@ -343,7 +474,7 @@ img, svg, video, canvas, iframe {
   margin-bottom: .5rem;
 }
 
-.kartu p { color: var(--abu); margin-bottom: 0; font-size: .94rem; }
+.kartu p { color: var(--teks-samar); margin-bottom: 0; font-size: .94rem; }
 
 /* Lingkaran ikon di dalam kartu */
 .ikon-bulat {
@@ -377,7 +508,7 @@ img, svg, video, canvas, iframe {
 .timeline {
   position: relative;
   padding-left: 2rem;
-  border-left: 3px solid #ecedf3;
+  border-left: 3px solid var(--garis);
 }
 
 .timeline-item {
@@ -396,7 +527,7 @@ img, svg, video, canvas, iframe {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background-color: var(--putih);
+  background-color: var(--permukaan);
   border: 4px solid var(--merah-jkt);
 }
 
@@ -419,7 +550,7 @@ img, svg, video, canvas, iframe {
 }
 
 .timeline-item p {
-  color: var(--abu);
+  color: var(--teks-samar);
   font-size: .94rem;
   margin-bottom: 0;
 }
@@ -469,8 +600,8 @@ img, svg, video, canvas, iframe {
    10. KARTU OSHI (MEMBER FAVORIT)
    -------------------------------------------------------------------------- */
 .kartu-oshi {
-  background-color: var(--putih);
-  border: 1px solid #ecedf3;
+  background-color: var(--permukaan);
+  border: 1px solid var(--garis);
   border-radius: var(--radius);
   padding: 1.4rem 1.2rem;
   text-align: center;
@@ -526,7 +657,7 @@ img, svg, video, canvas, iframe {
 .ucapan-oshi {
   font-size: .86rem;
   font-style: italic;
-  color: var(--abu);
+  color: var(--teks-samar);
   margin-bottom: .9rem;
 }
 
@@ -544,8 +675,8 @@ img, svg, video, canvas, iframe {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background-color: var(--abu-terang);
-  color: var(--abu-gelap);
+  background-color: var(--permukaan-alt);
+  color: var(--teks);
   font-size: .95rem;
 }
 
@@ -601,21 +732,21 @@ img, svg, video, canvas, iframe {
   justify-content: space-between;
   gap: 1rem;
   padding: .7rem 0;
-  border-bottom: 1px dashed #e4e6f0;
+  border-bottom: 1px dashed var(--garis-dash);
   font-size: .93rem;
 }
 
 .baris-biodata:last-child { border-bottom: none; }
 
 .baris-biodata .label {
-  color: var(--abu);
+  color: var(--teks-samar);
   font-weight: 600;
 }
 
 .baris-biodata .nilai {
   font-weight: 700;
   text-align: right;
-  color: var(--hitam);
+  color: var(--teks);
 }
 
 /* Daftar dengan tanda centang */
@@ -647,8 +778,8 @@ img, svg, video, canvas, iframe {
    13. KARTU PROJECT
    -------------------------------------------------------------------------- */
 .kartu-project {
-  background-color: var(--putih);
-  border: 1px solid #ecedf3;
+  background-color: var(--permukaan);
+  border: 1px solid var(--garis);
   border-radius: var(--radius);
   overflow: hidden;
   height: 100%;
@@ -693,7 +824,7 @@ img, svg, video, canvas, iframe {
 }
 
 .isi-project p {
-  color: var(--abu);
+  color: var(--teks-samar);
   font-size: .92rem;
   flex-grow: 1;
 }
@@ -753,9 +884,9 @@ img, svg, video, canvas, iframe {
 }
 
 .tombol-garis-hitam {
-  border-color: #e4e6f0;
-  color: var(--hitam);
-  background-color: var(--putih);
+  border-color: var(--garis-dash);
+  color: var(--teks);
+  background-color: var(--permukaan);
 }
 
 .tombol-garis-hitam:hover {
@@ -854,7 +985,7 @@ img, svg, video, canvas, iframe {
    17. TABEL SEDERHANA
    -------------------------------------------------------------------------- */
 .tabel-rapi {
-  background-color: var(--putih);
+  background-color: var(--permukaan);
   border-radius: var(--radius);
   overflow: hidden;
   font-size: .92rem;
@@ -883,7 +1014,7 @@ img, svg, video, canvas, iframe {
 .tabel-rapi tbody td {
   padding: .8rem 1rem;
   vertical-align: middle;
-  border-color: #eef0f6;
+  border-color: var(--garis-lembut);
 }
 
 
@@ -951,14 +1082,22 @@ img, svg, video, canvas, iframe {
   .kotak-ajakan { padding: 2.8rem 1.8rem; }
 }
 
-/* --- Tablet (< 992px): menu otomatis turun ke baris baru --- */
+/* --- Tablet (< 992px): menu turun ke baris baru, tombol tema naik ke baris atas --- */
 @media (max-width: 991.98px) {
-  html { scroll-padding-top: 130px; }
+  html { scroll-padding-top: 140px; }
 
   .jkt-navbar .nav-menu {
-    justify-content: flex-start;
-    margin-top: .6rem;
+    order: 3;
+    margin-left: 0;
+    margin-top: .55rem;
     width: 100%;
+    justify-content: flex-start;
+  }
+
+  /* Tombol tema didorong ke kanan pada baris pertama bersama logo */
+  .pengalih-tema {
+    order: 2;
+    margin-left: auto;
   }
 
   .hero { padding: 4.5rem 0 3.5rem; }
@@ -975,6 +1114,10 @@ img, svg, video, canvas, iframe {
   .banner-halaman { padding: 3.6rem 0 2.6rem; }
   .banner-halaman h1 { font-size: 1.8rem; }
 
+  /* Tampilkan ikon saja supaya tombol tema tetap muat di baris logo */
+  .tema-label { display: none; }
+  .tema-tombol { padding: .42rem .6rem; font-size: .95rem; }
+
   .timeline { padding-left: 1.6rem; }
   .timeline-item { padding-bottom: 1.9rem; }
   .timeline-item::before { left: -2.22rem; }
@@ -989,7 +1132,7 @@ img, svg, video, canvas, iframe {
 
 /* --- Ponsel (< 576px) --- */
 @media (max-width: 575.98px) {
-  html { scroll-padding-top: 145px; }
+  html { scroll-padding-top: 150px; }
 
   .jkt-navbar .brand-badge { width: 38px; height: 38px; font-size: .85rem; }
   .jkt-navbar .nav-menu .nav-link {
