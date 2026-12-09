@@ -13,6 +13,7 @@
   <meta name="author" content="Habib Muzakki Piliang">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#e60012">
+  <meta name="theme-color" content="#0f1116" media="(prefers-color-scheme: dark)">
   <link rel="canonical" href="https://website-portofolio-fans-jkt48.netlify.app/oshi.html">
 
   <!-- ================= SEO: OPEN GRAPH (Facebook/WhatsApp) ================= -->
@@ -57,6 +58,22 @@
             <span class="brand-kecil">Fans JKT48 Sejati</span>
           </span>
         </a>
+
+        <!-- Pengalih tema: Otomatis / Gelap / Terang (murni CSS + HTML, tanpa JavaScript) -->
+        <div class="pengalih-tema" role="group" aria-label="Pengalih tema warna">
+          <input type="radio" name="tema" id="tema-otomatis" class="tema-input" checked>
+          <label class="tema-tombol" for="tema-otomatis" title="Otomatis (ikuti pengaturan sistem)">
+            <i class="bi bi-circle-half"></i><span class="tema-label">Otomatis</span>
+          </label>
+          <input type="radio" name="tema" id="tema-gelap" class="tema-input">
+          <label class="tema-tombol" for="tema-gelap" title="Gelap">
+            <i class="bi bi-moon-stars-fill"></i><span class="tema-label">Gelap</span>
+          </label>
+          <input type="radio" name="tema" id="tema-terang" class="tema-input">
+          <label class="tema-tombol" for="tema-terang" title="Terang">
+            <i class="bi bi-sun-fill"></i><span class="tema-label">Terang</span>
+          </label>
+        </div>
 
         <ul class="navbar-nav nav-menu">
           <li class="nav-item"><a class="nav-link" href="index.html">Beranda</a></li>
