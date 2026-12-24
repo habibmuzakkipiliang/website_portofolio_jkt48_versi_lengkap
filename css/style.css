@@ -50,8 +50,10 @@
   --transisi: .25s ease;
 }
 
-/* ---- Tema GELAP (dipilih manual lewat tombol "Gelap") ---- */
-:root:has(#tema-gelap:checked) {
+/* ---- Tema GELAP (dipilih manual lewat tombol "Gelap") ----
+   Dipasang pada :root (browser modern lewat :has()) DAN pada .halaman
+   lewat pemilih sibling, sehingga tetap bekerja di browser lama. */
+:is(:root:has(#tema-gelap:checked), #tema-gelap:checked ~ .halaman) {
   --latar:          #0f1116;
   --latar-alt:      #161922;
   --permukaan:      #191d26;
@@ -70,7 +72,7 @@
 
 /* ---- Tema OTOMATIS (mengikuti pengaturan sistem operasi) ---- */
 @media (prefers-color-scheme: dark) {
-  :root:has(#tema-otomatis:checked) {
+  :is(:root:has(#tema-otomatis:checked), #tema-otomatis:checked ~ .halaman) {
     --latar:          #0f1116;
     --latar-alt:      #161922;
     --permukaan:      #191d26;
@@ -106,6 +108,17 @@ body {
   line-height: 1.75;
   overflow-x: hidden;
   overflow-wrap: break-word;   /* supaya tautan/URL panjang tidak meluber */
+  transition: background-color .3s ease, color .3s ease;
+}
+
+/* Pembungkus seluruh isi halaman.
+   Pergantian tema (terang/gelap) diatur lewat pembungkus ini memakai
+   pemilih sibling, misalnya "#tema-gelap:checked ~ .halaman". Cara ini
+   bekerja di semua browser, termasuk yang belum mendukung selektor :has(). */
+.halaman {
+  background-color: var(--latar);
+  color: var(--teks);
+  min-height: 100vh;
   transition: background-color .3s ease, color .3s ease;
 }
 
@@ -223,7 +236,7 @@ img, svg, video, canvas, iframe {
 /* --------------------------------------------------------------------------
    3B. PENGALIH TEMA (Otomatis / Gelap / Terang)
    Murni CSS + HTML: tiga tombol radio tersembunyi mengatur token warna
-   di :root lewat selektor :has(). Tanpa JavaScript sama sekali.
+   pada pembungkus .halaman lewat pemilih sibling. Tanpa JavaScript sama sekali.
    -------------------------------------------------------------------------- */
 .pengalih-tema {
   order: 3;
@@ -270,14 +283,20 @@ img, svg, video, canvas, iframe {
   background-color: rgba(255, 255, 255, .12);
 }
 
-/* Tombol tema yang sedang aktif */
-.tema-input:checked + .tema-tombol {
+/* Tombol tema yang sedang aktif.
+   Radio berada di awal <body>, sedangkan label-nya ada di navbar. Jadi
+   penanda "aktif" dicari lewat pemilih sibling + atribut for (tanpa :has()). */
+#tema-otomatis:checked ~ .halaman [for="tema-otomatis"],
+#tema-gelap:checked ~ .halaman [for="tema-gelap"],
+#tema-terang:checked ~ .halaman [for="tema-terang"] {
   color: var(--putih);
   background: linear-gradient(135deg, var(--merah-jkt), var(--merah-muda));
 }
 
 /* Tanda fokus untuk pengguna keyboard */
-.tema-input:focus-visible + .tema-tombol {
+#tema-otomatis:focus-visible ~ .halaman [for="tema-otomatis"],
+#tema-gelap:focus-visible ~ .halaman [for="tema-gelap"],
+#tema-terang:focus-visible ~ .halaman [for="tema-terang"] {
   outline: 2px solid var(--merah-muda);
   outline-offset: 2px;
 }
@@ -1122,13 +1141,6 @@ img, svg, video, canvas, iframe {
    supaya tampilan tetap nyaman dari HP kecil sampai monitor besar.
    -------------------------------------------------------------------------- */
 
-/* --- Monitor sangat besar (>= 1600px) --- */
-@media (min-width: 1600px) {
-  .hero { padding: 9rem 0 7rem; }
-  .bagian { padding: 6.5rem 0; }
-  .banner-halaman { padding: 7rem 0 5rem; }
-}
-
 /* --- Monitor besar (>= 1400px) --- */
 @media (min-width: 1400px) {
   .hero { padding: 8rem 0 6.5rem; }
@@ -1136,6 +1148,15 @@ img, svg, video, canvas, iframe {
   .banner-halaman { padding: 6rem 0 4.2rem; }
   .kartu { padding: 1.9rem; }
   .kotak-ajakan { padding: 3.4rem 2.4rem; }
+}
+
+/* --- Monitor sangat besar (>= 1600px) ---
+   Ditaruh SETELAH blok 1400px supaya aturannya benar-benar menang
+   di layar raksasa (kalau di atas, akan tertimpa oleh blok 1400px). */
+@media (min-width: 1600px) {
+  .hero { padding: 9rem 0 7rem; }
+  .bagian { padding: 6.5rem 0; }
+  .banner-halaman { padding: 7rem 0 5rem; }
 }
 
 /* --- Laptop besar (1200px - 1399px) --- */
@@ -1148,7 +1169,6 @@ img, svg, video, canvas, iframe {
 @media (min-width: 992px) and (max-width: 1199.98px) {
   .hero { padding: 6rem 0 4.4rem; }
   .banner-halaman { padding: 4.6rem 0 3.2rem; }
-  .jkt-navbar .nav-menu .nav-link { padding: .4rem .7rem; }
 }
 
 /* --- Laptop kecil & tablet lanskap (< 1200px) --- */
@@ -1157,13 +1177,15 @@ img, svg, video, canvas, iframe {
   .kotak-ajakan { padding: 2.8rem 1.8rem; }
 }
 
-/* --- Desktop (>= 992px): kotak centang menu tidak diperlukan --- */
-@media (min-width: 992px) {
+/* --- Desktop (>= 1200px): kotak centang menu tidak diperlukan --- */
+@media (min-width: 1200px) {
   .nav-toggle { display: none; }
 }
 
-/* --- Tablet & ponsel (< 992px): navbar berubah menjadi tombol hamburger --- */
-@media (max-width: 991.98px) {
+/* --- Tablet & ponsel (< 1200px): navbar berubah menjadi tombol hamburger ---
+   Ambang 1200px (breakpoint "xl" Bootstrap) dipakai supaya baris navbar
+   tetap lega: logo + 6 tautan + pengalih tema tidak saling mendesak. */
+@media (max-width: 1199.98px) {
   html { scroll-padding-top: 110px; }
 
   /* Tombol menu (hamburger) tampil di kanan baris pertama, bersebelahan dengan logo */
@@ -1211,7 +1233,10 @@ img, svg, video, canvas, iframe {
     border-radius: var(--radius-kecil);
     font-size: .95rem;
   }
+}
 
+/* --- Tablet & ponsel (< 992px): rapatkan jarak antar-bagian --- */
+@media (max-width: 991.98px) {
   .hero { padding: 4.5rem 0 3.5rem; }
   .bagian { padding: 3.2rem 0; }
   .judul-bagian { margin-bottom: 2.2rem; }
