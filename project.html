@@ -45,6 +45,16 @@
 
 <body id="beranda">
 
+  <!-- Tombol radio tema diletakkan di awal <body> supaya pergantian tema
+       bisa diatur murni dengan CSS (pemilih sibling), tanpa JavaScript dan
+       tanpa bergantung pada dukungan selektor :has(). -->
+  <input type="radio" name="tema" id="tema-otomatis" class="tema-input" checked>
+  <input type="radio" name="tema" id="tema-gelap" class="tema-input">
+  <input type="radio" name="tema" id="tema-terang" class="tema-input">
+
+  <!-- Pembungkus seluruh isi halaman: warna latar & teks otomatis ikut tema -->
+  <div class="halaman">
+
   <!-- ======================================================================
        NAVBAR
        ====================================================================== -->
@@ -69,15 +79,12 @@
 
         <!-- Pengalih tema: Otomatis / Gelap / Terang (murni CSS + HTML, tanpa JavaScript) -->
         <div class="pengalih-tema" role="group" aria-label="Pengalih tema warna">
-          <input type="radio" name="tema" id="tema-otomatis" class="tema-input" checked>
           <label class="tema-tombol" for="tema-otomatis" title="Otomatis (ikuti pengaturan sistem)">
             <i class="bi bi-circle-half"></i><span class="tema-label">Otomatis</span>
           </label>
-          <input type="radio" name="tema" id="tema-gelap" class="tema-input">
           <label class="tema-tombol" for="tema-gelap" title="Gelap">
             <i class="bi bi-moon-stars-fill"></i><span class="tema-label">Gelap</span>
           </label>
-          <input type="radio" name="tema" id="tema-terang" class="tema-input">
           <label class="tema-tombol" for="tema-terang" title="Terang">
             <i class="bi bi-sun-fill"></i><span class="tema-label">Terang</span>
           </label>
@@ -724,7 +731,7 @@
           <h4>Media Sosial</h4>
           <div class="sosial-footer">
             <a href="https://github.com/habibmuzakkipiliang" target="_blank" rel="noopener" aria-label="GitHub"><i class="bi bi-github"></i></a>
-            <a href="https://www.instagram.com/habib_muzakki_piliang/" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+            <a href="https://www.instagram.com/habib.muzakki.piliang/" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
             <a href="https://x.com/habib_muzakki12" target="_blank" rel="noopener" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
             <a href="https://www.linkedin.com/in/habib-muzakki-piliang-15978b315/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
           </div>
@@ -766,6 +773,8 @@
   <a href="#beranda" class="tombol-atas" aria-label="Kembali ke atas">
     <i class="bi bi-arrow-up"></i>
   </a>
+
+  </div>
 
 </body>
 </html>
